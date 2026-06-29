@@ -1,0 +1,46 @@
+CREATE DATABASE IF NOT EXISTS portal_esportes;
+USE portal_esportes;
+
+
+CREATE TABLE IF NOT EXISTS usuarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  senha VARCHAR(255) NOT NULL,
+  tipo ENUM('reporter', 'leitor') DEFAULT 'leitor',
+  foto VARCHAR(255) DEFAULT NULL,
+  criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE IF NOT EXISTS noticias (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  titulo VARCHAR(255) NOT NULL,
+  noticia TEXT NOT NULL,
+  data DATETIME DEFAULT CURRENT_TIMESTAMP,
+  autor INT NOT NULL,
+  imagem VARCHAR(255) DEFAULT NULL,
+  FOREIGN KEY (autor) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE IF NOT EXISTS comentarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  noticia_id INT NOT NULL,
+  usuario_id INT NOT NULL,
+  comentario TEXT NOT NULL,
+  editado TINYINT(1) DEFAULT 0,
+  criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (noticia_id) REFERENCES noticias(id) ON DELETE CASCADE,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE IF NOT EXISTS likes_noticia (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  noticia_id INT NOT NULL,
+  usuario_id INT NOT NULL,
+  UNIQUE KEY unico_like (noticia_id, usuario_id),
+  FOREIGN KEY (noticia_id) REFERENCES noticias(id) ON DELETE CASCADE,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
